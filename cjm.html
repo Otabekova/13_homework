@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Journey Map</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1f2937;
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 20px;
+    }
+
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .persona-box {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 64px 1.2fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .user-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .user-details h2 {
+      font-size: 17px;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .user-details p {
+      font-size: 13px;
+      color: #4b5563;
+    }
+
+    .goal-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .goal-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 7px 13px;
+      border-radius: 7px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #374151;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .board-scroll {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-bottom: 24px;
+    }
+
+    table.cjm {
+      width: 100%;
+      min-width: 1140px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.cjm th,
+    table.cjm td {
+      border: 1px solid #e5e7eb;
+      padding: 11px 12px;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    table.cjm thead th {
+      background: #111827;
+      color: #ffffff;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    table.cjm thead th span {
+      display: block;
+      font-weight: 400;
+      font-size: 11px;
+      color: #d1d5db;
+      margin-top: 2px;
+    }
+
+    table.cjm th:first-child,
+    table.cjm td:first-child {
+      width: 165px;
+      background: #f9fafb;
+      color: #111827;
+      font-weight: 600;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    table.cjm thead th:first-child {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .quote-box {
+      background: #f9fafb;
+      border-left: 3px solid #9ca3af;
+      padding: 7px 9px;
+      border-radius: 4px;
+      font-style: italic;
+      color: #374151;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+    }
+
+    .tag-pain {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .tag-mot {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .tag-custom {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .curve-cell {
+      padding: 0 !important;
+      position: relative;
+      height: 150px;
+      background: #ffffff;
+    }
+
+    #mood-chart {
+      width: 100%;
+      height: 150px;
+      display: block;
+    }
+
+    #chart-tip {
+      position: absolute;
+      background: #111827;
+      color: #ffffff;
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      display: none;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .row-highlight-mot td {
+      background: #fffdf5;
+    }
+
+    .row-highlight-pain td {
+      background: #fff8f8;
+    }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .card .sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 14px;
+    }
+
+    .win-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      background: #fafafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .win-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .win-item strong {
+      display: block;
+      font-size: 13.5px;
+      color: #111827;
+      margin-bottom: 3px;
+    }
+
+    .win-item p {
+      font-size: 12.5px;
+      color: #4b5563;
+    }
+
+    .score-pill {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .custom-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .custom-form select,
+    .custom-form textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #111827;
+      background: #ffffff;
+    }
+
+    .custom-form textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .submit-btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 7px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: #1e40af;
+    }
+
+    .added-entry {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed #d1d5db;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 900px) {
+      .persona-box,
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="page-header">
+      <h1>Customer Journey Map</h1>
+      <p>Foydalanuvchining darsdan topshirishgacha bo'lgan yo'li, hissiyot o'zgarishi va yaxshilash nuqtalari</p>
+    </header>
+
+    <section class="persona-box">
+      <div class="user-badge">DO</div>
+      <div class="user-details">
+        <h2>Dilafro'z Otabekova, 17 yosh</h2>
+        <p>11-sinf o'quvchisi · UX/UI dizayn va Front-end yo'nalishi</p>
+        <p>Asosiy qurilma: Noutbuk (Windows) va smartfon</p>
+      </div>
+      <div class="goal-box">
+        <strong>Asosiy maqsad</strong>
+        Dars materiallarini tez topish, amaliy vazifani muddatida bajarish va natija haqida aniq fikr olish.
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filter-buttons">
+        <button type="button" class="filter-btn active" data-filter="all">Barchasi</button>
+        <button type="button" class="filter-btn" data-filter="mot">Haqiqat lahzalari</button>
+        <button type="button" class="filter-btn" data-filter="pain">Og'riq nuqtalari</button>
+      </div>
+      <span class="hint-text">Chiziqdagi nuqtalar ustiga olib borib batafsil ko'ring</span>
+    </div>
+
+    <div class="board-scroll">
+      <table class="cjm" id="journey-table">
+        <thead>
+          <tr>
+            <th>Qatlamlar</th>
+            <th>1. Xabardorlik<span>Yangi dars haqida bilish</span></th>
+            <th>2. Kirish<span>Sahifani ochish</span></th>
+            <th>3. O'rganish<span>Materiallarni ko'rish</span></th>
+            <th>4. Bajarish<span>Amaliy ish va kod</span></th>
+            <th>5. Topshirish<span>Havola yuborish</span></th>
+            <th>6. Natija<span>Baholash va fikr</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Harakatlar</td>
+            <td>Xabarnomani ko'radi va dars vaqtini rejalashtiradi.</td>
+            <td>Brauzerda kiradi, ro'yxatdan kerakli darsni topadi va ochadi.</td>
+            <td>Materiallar va vazifa faylini ko'rib chiqadi, testni yakunlaydi.</td>
+            <td>Xarita tuzadi, sahifa kodini yozadi va brauzerda tekshiradi.</td>
+            <td>Tayyor havolalarni tekshirib, topshirish oynasiga joylaydi.</td>
+            <td>Tekshiruv holatini kuzatadi va berilgan izohlarni o'qiydi.</td>
+          </tr>
+
+          <tr>
+            <td>Aloqa nuqtalari</td>
+            <td>Xabarnoma, bot</td>
+            <td>Kabinet, darslar ro'yxati</td>
+            <td>Materiallar bo'limi, PDF, test</td>
+            <td>Dizayn maydoni, kod muharriri, brauzer</td>
+            <td>Repozitoriy, hosting, javob formasi</td>
+            <td>Profil, bildirishnomalar, izohlar</td>
+          </tr>
+
+          <tr>
+            <td>Fikrlar</td>
+            <td><div class="quote-box">"Yangi mavzu chiqibdi, bugunoq boshlab qo'yganim ma'qul."</div></td>
+            <td><div class="quote-box">"Kerakli darsni darrov topdim, ortiqcha chalkashlik yo'q."</div></td>
+            <td><div class="quote-box">"Vazifa sharti alohida faylda ekan, boshqa oynada ochishga to'g'ri keldi."</div></td>
+            <td><div class="quote-box">"Egri chiziq koordinatalarini to'g'rilashda biroz vaqt ketdi."</div></td>
+            <td><div class="quote-box">"Muddat yaqinlashib qoldi, havolani xatosiz yuborishim kerak."</div></td>
+            <td><div class="quote-box">"Tezroq tekshirilsa, qaysi joyini kuchaytirish kerakligini bilaman."</div></td>
+          </tr>
+
+          <tr>
+            <td>His-tuyg'u chizig'i</td>
+            <td colspan="6" class="curve-cell">
+              <svg id="mood-chart" viewBox="0 0 1200 150" preserveAspectRatio="none"></svg>
+              <div id="chart-tip"></div>
+            </td>
+          </tr>
+
+          <tr data-row="pain">
+            <td>Og'riq nuqtalari</td>
+            <td><span class="tag tag-pain">Muammo #1</span> Xabarnoma ba'zan kechikib keladi (18% holat).</td>
+            <td>Jiddiy muammo kuzatilmadi.</td>
+            <td><span class="tag tag-pain">Muammo #2</span> Topshiriq matni fayl ichida turadi (42% o'quvchi vaqt yo'qotadi).</td>
+            <td><span class="tag tag-pain">Muammo #3</span> Tayyor boshlang'ich qolip yo'qligidan 35% vaqt tuzilishga ketadi.</td>
+            <td><span class="tag tag-pain">Muammo #4</span> Katta fayl o'rniga ko'pincha tashqi havola beriladi (65% holat).</td>
+            <td>Tekshirish muddati aniq yozilmagan (odatda 1–2 kun kutiladi).</td>
+          </tr>
+
+          <tr data-row="mot">
+            <td>Haqiqat lahzalari</td>
+            <td>—</td>
+            <td><span class="tag tag-mot">Muhim lahza #1</span> Sahifaning tez ochilishi va darsga o'tish.</td>
+            <td>—</td>
+            <td><span class="tag tag-mot">Muhim lahza #2</span> Kod brauzerda xatosiz ko'rinib, chiziq to'g'ri chiqqan payt.</td>
+            <td><span class="tag tag-mot">Muhim lahza #3</span> Javob yuborilgach, holatning darhol yangilanishi.</td>
+            <td>—</td>
+          </tr>
+
+          <tr>
+            <td>Backstage</td>
+            <td>Xabarnoma navbati, bot xizmati</td>
+            <td>Autentifikatsiya, foydalanuvchi kabineti, baza</td>
+            <td>Fayl ombori (PDF materiallar), test servisi</td>
+            <td>Lokal muhit, brauzer rendering dvigateli</td>
+            <td>Git oqimi, avtomatik deploy, topshiriq API</td>
+            <td>Tekshiruv paneli, ball hisoblash logikasi</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="lower-grid">
+      <section class="card">
+        <h3>Imkoniyatlar matritsasi — Tezkor yutuqlar</h3>
+        <p class="sub">Ta'sir kuchi va sarflanadigan mehnatga qarab tanlangan 3 ta amaliy qadam</p>
+
+        <div class="win-item">
+          <div>
+            <strong>1. Topshiriq shartini sahifaning o'zida ko'rsatish</strong>
+            <p>Asoslash: O'quvchi alohida fayl ochib o'tirmaydi, shartni o'qishda adashish sezilarli kamayadi.</p>
+          </div>
+          <span class="score-pill">Ta'sir: 9/10 · Mehnat: 2/10</span>
+        </div>
+
+        <div class="win-item">
+          <div>
+            <strong>2. Amaliy mashq uchun oddiy boshlang'ich skelet berish</strong>
+            <p>Asoslash: Asosiy vaqt kod mantig'i va tahlilga qoladi, boshlang'ich sozlashga ketadigan vaqt qisqaradi.</p>
+          </div>
+          <span class="score-pill">Ta'sir: 8/10 · Mehnat: 3/10</span>
+        </div>
+
+        <div class="win-item">
+          <div>
+            <strong>3. Topshirilgandan keyin taxminiy tekshiruv oralig'ini ko'rsatish</strong>
+            <p>Asoslash: Kutish paytidagi noaniqlikni kamaytiradi va jarayonni tushunarli qiladi.</p>
+          </div>
+          <span class="score-pill">Ta'sir: 8/10 · Mehnat: 2/10</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Qo'shimcha kuzatuv qo'shish</h3>
+        <p class="sub">Kerakli bosqichni tanlab, o'z kuzatuvingiz yoki g'oyangizni jadvalga qo'shing</p>
+
+        <form class="custom-form" id="custom-entry-form">
+          <select id="stage-choice" aria-label="Bosqich">
+            <option value="1">1-bosqich: Xabardorlik</option>
+            <option value="2">2-bosqich: Kirish</option>
+            <option value="3">3-bosqich: O'rganish</option>
+            <option value="4">4-bosqich: Bajarish</option>
+            <option value="5">5-bosqich: Topshirish</option>
+            <option value="6">6-bosqich: Natija</option>
+          </select>
+          <textarea id="entry-input" placeholder="Masalan: Kichik ekranda jadvalni yon tomonga surishda sarlavha ko'rinmay qoladi..." required></textarea>
+          <button type="submit" class="submit-btn">Qo'shish</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const moodData = [
+      { stage: "1. Xabardorlik", value: 74, icon: "🙂", note: "Qiziqish uyg'ondi" },
+      { stage: "2. Kirish", value: 84, icon: "😄", note: "Qulay va tez o'tish" },
+      { stage: "3. O'rganish", value: 46, icon: "😕", note: "Faylni qidirish biroz chalg'itadi" },
+      { stage: "4. Bajarish", value: 36, icon: "😰", note: "Texnik sozlash va vaqt bosimi" },
+      { stage: "5. Topshirish", value: 78, icon: "😌", note: "Yuborishga tayyorlik" },
+      { stage: "6. Natija", value: 90, icon: "🤩", note: "Natijani kutish va yakun" }
+    ];
+
+    function renderMoodChart() {
+      const svg = document.getElementById("mood-chart");
+      const tip = document.getElementById("chart-tip");
+      const width = 1200;
+      const height = 150;
+      const stepWidth = width / moodData.length;
+
+      const pts = moodData.map((d, i) => ({
+        x: stepWidth * i + stepWidth / 2,
+        y: height - (d.value / 100) * 108 - 20,
+        ...d
+      }));
+
+      let curvePath = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const midX = (a.x + b.x) / 2;
+        curvePath += ` C ${midX} ${a.y}, ${midX} ${b.y}, ${b.x} ${b.y}`;
+      }
+
+      let markup = `
+        <line x1="0" y1="75" x2="${width}" y2="75" stroke="#e5e7eb" stroke-width="1.5" stroke-dasharray="5,5" />
+        <path d="${curvePath}" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round" />
+      `;
+
+      pts.forEach((p, idx) => {
+        const strokeCol = p.value >= 70 ? "#059669" : p.value >= 50 ? "#d97706" : "#dc2626";
+        markup += `
+          <g class="mood-node" data-index="${idx}" style="cursor: pointer;">
+            <circle cx="${p.x}" cy="${p.y}" r="14" fill="#ffffff" stroke="${strokeCol}" stroke-width="2.5" />
+            <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="13">${p.icon}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = markup;
+
+      svg.querySelectorAll(".mood-node").forEach((node) => {
+        node.addEventListener("mouseenter", () => {
+          const item = pts[Number(node.dataset.index)];
+          tip.textContent = `${item.stage}: ${item.note}`;
+          tip.style.display = "block";
+        });
+
+        node.addEventListener("mousemove", (ev) => {
+          const rect = svg.getBoundingClientRect();
+          const x = ev.clientX - rect.left + 12;
+          const y = ev.clientY - rect.top - 28;
+          tip.style.left = `${Math.max(8, Math.min(x, rect.width - 180))}px`;
+          tip.style.top = `${Math.max(8, y)}px`;
+        });
+
+        node.addEventListener("mouseleave", () => {
+          tip.style.display = "none";
+        });
+      });
+    }
+
+    function setupFilters() {
+      const buttons = document.querySelectorAll(".filter-btn");
+      const painRow = document.querySelector('tr[data-row="pain"]');
+      const motRow = document.querySelector('tr[data-row="mot"]');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          painRow.classList.remove("row-highlight-pain");
+          motRow.classList.remove("row-highlight-mot");
+
+          if (btn.dataset.filter === "pain") {
+            painRow.classList.add("row-highlight-pain");
+          } else if (btn.dataset.filter === "mot") {
+            motRow.classList.add("row-highlight-mot");
+          }
+        });
+      });
+    }
+
+    const STORAGE_KEY = "cjm_custom_entries_v1";
+
+    function appendCustomEntry(stageNum, text, save = true) {
+      const painRow = document.querySelector('tr[data-row="pain"]');
+      const cell = painRow.cells[stageNum];
+      if (!cell) return;
+
+      const el = document.createElement("div");
+      el.className = "added-entry";
+
+      const badge = document.createElement("span");
+      badge.className = "tag tag-custom";
+      badge.textContent = "Qo'shimcha";
+
+      const spanText = document.createElement("span");
+      spanText.textContent = ` ${text}`;
+
+      el.append(badge, spanText);
+      cell.appendChild(el);
+
+      if (save) {
+        const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        current.push({ stage: stageNum, text });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+      }
+    }
+
+    function loadSavedEntries() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      saved.forEach((item) => appendCustomEntry(item.stage, item.text, false));
+    }
+
+    document.getElementById("custom-entry-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const stageNum = Number(document.getElementById("stage-choice").value);
+      const input = document.getElementById("entry-input");
+      const val = input.value.trim();
+      if (!val) return;
+
+      appendCustomEntry(stageNum, val, true);
+      input.value = "";
+    });
+
+    renderMoodChart();
+    setupFilters();
+    loadSavedEntries();
+  </script>
+</body>
+</html>
